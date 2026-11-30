@@ -1,4 +1,5 @@
 import { spawn } from 'child_process';
+import { copyFileSync, mkdirSync } from 'fs';
 import svelte from 'rollup-plugin-svelte';
 import commonjs from '@rollup/plugin-commonjs';
 import terser from '@rollup/plugin-terser';
@@ -10,6 +11,17 @@ import typescript from '@rollup/plugin-typescript';
 import serve from 'rollup-plugin-serve';
 
 const production = !process.env.ROLLUP_WATCH;
+
+const copyIndexHtml = () => ({
+  name: 'copy-index-html',
+  buildStart() {
+    this.addWatchFile('src/view/index.html');
+  },
+  writeBundle() {
+    mkdirSync('dist', { recursive: true });
+    copyFileSync('src/view/index.html', 'dist/index.html');
+  },
+});
 console.log('production: ', production);
 
 if (!production) {
@@ -29,6 +41,7 @@ export default [
       file: 'dist/viewBundle.js'
     },
     plugins: [
+      copyIndexHtml(),
       svelte({
         preprocess: sveltePreprocess({ sourceMap: !production }),
         compilerOptions: {
